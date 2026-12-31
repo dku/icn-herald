@@ -166,6 +166,16 @@ never answer the discovery alias, and never originate or re-announce
 state. Replica re-announcement with a suppression timer arrives with
 multicast scoping as an extension.
 
+**Forwarder note (fan-out, hit in the ICW browser prototype):** every
+subscriber registers the sync prefix at its forwarder, so notifications
+fan out to all subscribed faces. A forwarder whose default strategy
+forwards an Interest to a single best nexthop (ndnd and NFD
+`best-route`) silently starves all but one subscriber; the producer
+should set a multicast-style forwarding strategy on the sync prefix via
+NFD strategy-choice management (`/localhost/nfd/strategy/multicast`),
+or the deployment must configure an equivalent fan-out. This is
+forwarder configuration, not a wire-format change.
+
 ## 7. Validation order
 
 The receiver MUST apply these checks in order:
