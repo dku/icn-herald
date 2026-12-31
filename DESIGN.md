@@ -63,8 +63,9 @@ The protocol inherits four lessons from the sync family [1][2][3][4]:
    reply is sent, avoiding the multicast-reply collision and persistent
    PIT problems of reply-soliciting sync.
 4. **Event-driven plus periodic**: the producer re-announces on a slow
-   timer to heal lost notifications; replicas may re-announce with
-   suppression but never originate state.
+   timer to heal lost notifications; in v1 replicas are passive (they
+   serve state objects only), and replica re-announcement with
+   suppression arrives with multicast scoping.
 
 And it adds what the family lacks:
 
@@ -141,11 +142,14 @@ plaintext record back to HERALD for parsing.
 ## 5. Discovery (bootstrap)
 
 A consumer that holds no state for a dataset sends an Interest for the
-bootstrap alias with `MustBeFresh = true`. The producer, or any replica
-holding current state, answers with a Data (FreshnessPeriod = 0) whose
-content is the current state object's name. The consumer then fetches
-and validates the named state object (section 7). A stale answer is
-harmless: the anti-rollback rule makes acting on it a no-op.
+bootstrap alias with `MustBeFresh = true`. Only the producer answers,
+with a Data (FreshnessPeriod = 0) whose content is the current state
+object's name: a FreshnessPeriod of 0 makes every cached alias copy
+non-fresh the moment it arrives, so caches and replicas can never
+satisfy the request, and only the producer can sign fresh alias Data.
+Stale replica answers are therefore impossible by construction. If the
+producer is unavailable, discovery fails and the consumer falls back to
+its held state and the re-announcement heartbeat.
 
 ## 6. Notification (steady state)
 
@@ -157,9 +161,10 @@ Receivers verify the Interest signature and the producer identity before
 acting, then fetch the named state object as ordinary cacheable Data.
 
 The producer MUST re-announce the current state on a slow timer.
-Replicas MAY re-announce with a suppression timer (cancel their own
-re-announcement when an identical or newer announcement is heard);
-replicas MUST NOT originate state.
+Replicas are passive in v1: they serve state objects as cacheable Data,
+never answer the discovery alias, and never originate or re-announce
+state. Replica re-announcement with a suppression timer arrives with
+multicast scoping as an extension.
 
 ## 7. Validation order
 
@@ -202,7 +207,7 @@ on delivery alone.
 | DEFAULT_NOTIFICATION_LIFETIME | 2000 ms | one-way; PIT evaporates |
 | DEFAULT_DISCOVERY_LIFETIME | 4000 ms | |
 | DEFAULT_REANNOUNCE_PERIOD | 60 s | loss healing |
-| SUPPRESSION_WINDOW | 2 s | replicas |
+| SUPPRESSION_WINDOW | 2 s | extension: multicast scoping only |
 
 ## 10. Extensions
 
@@ -210,9 +215,9 @@ on delivery alone.
   *collection manifest* (a FLIC-style list of resources and their
   current releases). No wire change; the manifest content changes.
 * **Multi-producer datasets**: per-producer seq streams within the
-  dataset, encoded in the SVS [producer prefix, seq#] style [2] as a
-  flag-marked extension record. Kept SVS-compatible so interop with SVS
-  for public multi-producer datasets remains an option.
+  dataset, borrowing the SVS [producer prefix, seq#] state-vector *idea*
+  [2] in a flag-marked extension record. Wire interop with SVS is not a
+  goal.
 * **Confidential state** (ICW): the application's group-key layer
   encrypts the record beyond ver+flags with a name-derived nonce under
   the group's epoch key; the chain digest still covers the stored
@@ -235,8 +240,9 @@ on delivery alone.
    state objects are immutable and never carry FP=0.
 9. Notification Interests are signed, one-way, and carry the state name
    in ApplicationParameters.
-10. Replicas never originate state; they re-announce with a suppression
-    timer at most.
+10. Replicas never originate state, never answer the discovery alias,
+    and do not re-announce in v1; they serve state objects as cacheable
+    Data only.
 11. HERALD itself never requires plaintext: signatures and chain
     digests verify over the stored payload.
 
