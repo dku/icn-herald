@@ -1,0 +1,15 @@
+{:paths ["src"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.4"}
+        ;; icn-clj (MIT, https://github.com/dku/icn-clj) provides the NDN
+        ;; wire format, faces, Ed25519 signatures, and signed Interests
+        ;; (HERALD's one-way notifications). Pinned at the commit with
+        ;; signed-Interest support and the ApplicationParameters TLV fix.
+        icn-clj/icn-clj {:git/url "https://github.com/dku/icn-clj"
+                         :git/sha "75647249fb7ec215413bad766188404f3f30e237"}}
+ :aliases
+ {:test {:extra-paths ["test"]
+         :main-opts ["-m" "herald.test-runner"]}
+  :herald-pub {:extra-paths ["cmd"]
+               :main-opts ["-m" "herald-pub"]}
+  :herald-sub {:extra-paths ["cmd"]
+               :main-opts ["-m" "herald-sub"]}}}

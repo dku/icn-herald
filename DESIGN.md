@@ -248,7 +248,7 @@ on delivery alone.
 
 ## 12. Implementations
 
-This repository ships two interoperable implementations, both without
+This repository ships three interoperable implementations, all without
 forwarder changes:
 
 * **ndn-cxx** (`ndn-cxx/`): C++17 library `libndn-herald` on ndn-cxx
@@ -257,9 +257,13 @@ forwarder changes:
 * **ndn-go** (`ndn-go/`): Go package `github.com/dku/icn-herald/ndn-go`
   on the NDNd standard library v1.5.3, with the same API shape; demo
   apps under `cmd/`; unit tests.
+* **icn-clj** (`clj/`): Clojure namespaces `herald.core`,
+  `herald.producer`, `herald.consumer` on the icn-clj NDN library; demo
+  apps `cmd/herald_pub.clj`/`cmd/herald_sub.clj`; unit tests.
 * **tests/**: end-to-end scripts (ndnd-based Go demo pair, NFD-based
-  C++ pair) and a mixed-stack interop script (both directions, verified
-  cross-validation of Ed25519 and ECDSA signatures).
+  C++ pair) and mixed-stack interop scripts (C++/Go both directions,
+  icn-clj/Go both directions, verified cross-validation of Ed25519
+  signatures).
 
 ### 12.1 Implementation notes and pitfalls (from the interop build)
 

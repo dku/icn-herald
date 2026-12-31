@@ -16,7 +16,11 @@ chains without keys (digests cover the stored payload).
   `herald-sub`, unit tests.
 * `ndn-go/`: Go package `github.com/dku/icn-herald/ndn-go` on NDNd
   v1.5.3, same API shape, demo apps under `cmd/`, unit tests.
-* `tests/`: end-to-end and mixed-stack interop scripts.
+* `clj/`: Clojure namespaces `herald.core`, `herald.producer`,
+  `herald.consumer` on the [icn-clj](https://github.com/dku/icn-clj) NDN
+  library, demo apps `cmd/herald_pub.clj`/`cmd/herald_sub.clj`, unit tests.
+* `tests/`: end-to-end and mixed-stack interop scripts (C++/Go and
+  icn-clj/Go).
 
 HERALD is the dataset sync plane of the ICW (Information-Centric Web)
 project; the design rationale and the critical assessment of PSync/SVS
@@ -28,6 +32,12 @@ Go (unit tests):
 
 ```sh
 cd ndn-go && go test ./...
+```
+
+Clojure (unit tests):
+
+```sh
+cd clj && clojure -J-Djava.net.preferIPv4Stack=true -M:test
 ```
 
 C++ (requires installed ndn-cxx, pkg-config name `libndn-cxx`):
@@ -42,6 +52,7 @@ the scripts):
 ```sh
 tests/run-e2e-herald-ndnd.sh
 tests/run-herald-interop.sh
+tests/run-herald-clj-interop.sh   # icn-clj <-> Go, both directions
 ```
 
 ## License
