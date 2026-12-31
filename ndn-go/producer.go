@@ -67,6 +67,15 @@ func (p *Producer) LastStateName() enc.Name {
 	return p.lastStateName
 }
 
+// SetEpoch updates the group and epoch carried in subsequent state
+// records (ICW: epoch advances propagate to dataset state).
+func (p *Producer) SetEpoch(group string, epoch uint32) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.group = group
+	p.epoch = epoch
+}
+
 // PublishRelease signs and stores the next state record and sends the
 // one-way notification. Returns the new state object name.
 func (p *Producer) PublishRelease(manifestName enc.Name) (enc.Name, error) {
