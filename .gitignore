@@ -1,0 +1,8 @@
+build/
+*.cert
+*.der
+*.pem
+*.log
+*.sock
+__pycache__/
+.DS_Store
