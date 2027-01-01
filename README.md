@@ -11,6 +11,8 @@ changes; state objects are ordinary cacheable Data; replicas verify
 chains without keys (digests cover the stored payload).
 
 * [DESIGN.md](DESIGN.md): the wire profile (HERALD/1).
+* [SYNC-COMPARISON.md](SYNC-COMPARISON.md): the difference to PSync and
+  SVS, and the rationale for a new sync mechanism.
 * `ndn-cxx/`: C++17 library `libndn-herald` (ndn-cxx 0.9) with
   `Producer`, `Consumer`, record codecs, tools `herald-pub` and
   `herald-sub`, unit tests.

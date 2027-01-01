@@ -11,10 +11,12 @@ one-way Interest, and consumers follow a predecessor-digest history
 chain to verify they advanced correctly. It borrows the validated
 lessons of the NDN sync protocol family (sequential naming, signed
 state, one-way notification) and deliberately rejects its heavy
-machinery (IBFs, digest trees, reply-soliciting Interests). The critical
-assessment behind these choices is in the ICW-Sync-Assessment.md memo of
-the ICW project; the rationale for sync-native web design is in
-ICW-Fundamentals.md there.
+machinery (IBFs, digest trees, reply-soliciting Interests). The direct
+comparison with PSync and SVS, and the rationale for why a new
+mechanism was needed, are in [SYNC-COMPARISON.md](SYNC-COMPARISON.md);
+the fuller critical assessment behind these choices is in the
+ICW-Sync-Assessment.md memo of the ICW project, and the rationale for
+sync-native web design is in ICW-Fundamentals.md there.
 
 The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, SHOULD
 NOT, RECOMMENDED, MAY, and OPTIONAL are to be interpreted as described
