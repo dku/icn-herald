@@ -28,6 +28,7 @@ type Producer struct {
 	seq           uint32
 	lastStateName enc.Name
 	lastDigest    [DigestLength]byte
+	lastStateSize int // stored wire size of the last state object
 	stored        map[string]enc.Wire // state name string -> signed Data wire
 }
 
@@ -65,6 +66,15 @@ func (p *Producer) LastStateName() enc.Name {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.lastStateName
+}
+
+// LastStateSize returns the stored wire size of the last state object
+// in bytes (0 before the first release). Measurement support: the
+// per-release sync overhead on the wire.
+func (p *Producer) LastStateSize() int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.lastStateSize
 }
 
 // SetEpoch updates the group and epoch carried in subsequent state
@@ -119,6 +129,7 @@ func (p *Producer) PublishRelease(manifestName enc.Name) (enc.Name, error) {
 	p.stored[stateName.String()] = data.Wire
 	p.lastStateName = stateName
 	p.lastDigest = PayloadDigest(stored)
+	p.lastStateSize = len(data.Wire.Join())
 
 	// one-way notification: signed Interest, never answered with Data
 	cfg := &ndn.InterestConfig{
