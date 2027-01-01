@@ -13,6 +13,8 @@ chains without keys (digests cover the stored payload).
 * [DESIGN.md](DESIGN.md): the wire profile (HERALD/1).
 * [SYNC-COMPARISON.md](SYNC-COMPARISON.md): the difference to PSync and
   SVS, and the rationale for a new sync mechanism.
+* [demo/](demo/): live demos. A terminal recording (Go publisher, icn-clj
+  subscriber, stock ndnd; see below) and a browser lab.
 * `ndn-cxx/`: C++17 library `libndn-herald` (ndn-cxx 0.9) with
   `Producer`, `Consumer`, record codecs, tools `herald-pub` and
   `herald-sub`, unit tests.
@@ -60,3 +62,19 @@ tests/run-herald-clj-interop.sh   # icn-clj <-> Go, both directions
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Demo
+
+A terminal recording of the full exchange over one stock ndnd forwarder
+(no changes): a Go publisher signs and releases ten dataset states, an
+icn-clj subscriber bootstraps via the discovery alias and then follows
+the one-way notifications (signature, anti-rollback, history chain on
+every state), and a late joiner catches up by walking the verified
+chain. The forwarder trace at the end shows the notifications routing
+like any Interest and the state objects served as ordinary Data.
+
+![HERALD terminal demo](demo/terminal/herald-demo.gif)
+
+Re-record with `demo/terminal/make-demo.sh` (needs asciinema, agg,
+tmux, go, clojure); run the paced live version directly with
+`demo/terminal/scenario.sh`. The browser lab lives in `demo/browser/`.

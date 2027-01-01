@@ -92,12 +92,13 @@ func main() {
 				Val: []byte("v=rel" + strconv.Itoa(seq))},
 			enc.Component{Typ: enc.TypeGenericNameComponent, Val: []byte("manifest")},
 		)
-		stateName, err := producer.PublishRelease(manifest)
+		_, err := producer.PublishRelease(manifest)
 		if err != nil {
 			fmt.Println("HERALD-PUB-FAILED: publish", err)
 			os.Exit(1)
 		}
-		fmt.Println("HERALD-PUB: released seq=", seq, "state=", stateName.String())
+		fmt.Println("HERALD-PUB: released seq=", seq,
+			"state=", baseStr+"/_sync/v="+strconv.Itoa(seq))
 		time.Sleep(time.Duration(intervalMs) * time.Millisecond)
 	}
 
