@@ -146,6 +146,18 @@ func (p *Producer) PublishRelease(manifestName enc.Name) (enc.Name, error) {
 	return stateName, nil
 }
 
+// PoisonNextRelease is a demo/test helper: it corrupts one byte of the
+// stored predecessor digest, so the next release chains on a wrong
+// digest. The release is still signed correctly, so a consumer's
+// signature check passes while its history-chain check must reject the
+// state (and, since later records chain on the poisoned digest, every
+// state after it).
+func (p *Producer) PoisonNextRelease() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.lastDigest[0] ^= 0x01
+}
+
 // onInterest serves the bootstrap alias and stored state objects.
 func (p *Producer) onInterest(args ndn.InterestHandlerArgs) {
 	name := args.Interest.Name()

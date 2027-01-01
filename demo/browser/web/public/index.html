@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HERALD/1 browser lab</title>
+<style>
+  :root { --bg: #121417; --card: #1b1e24; --fg: #d7dbe2; --muted: #8a93a3;
+          --accent: #4cc2ff; --ok: #3ddc84; --err: #ff5c5c; --warn: #ffb454;
+          --border: #2a2f3a; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 14px/1.5 -apple-system, "Segoe UI", sans-serif; }
+  header { padding: 14px 18px; border-bottom: 1px solid var(--border);
+           display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header h1 span { color: var(--accent); }
+  #status { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .controls { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  button { background: #232833; color: var(--fg); border: 1px solid var(--border);
+           padding: 6px 12px; border-radius: 6px; cursor: pointer; font: inherit; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: #2b3547; border-color: var(--accent); }
+  main { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 12px 18px; }
+  .col { background: var(--card); border: 1px solid var(--border);
+         border-radius: 8px; padding: 12px; min-height: 260px; }
+  .col h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .col h2 .ds { color: var(--accent); font-family: var(--mono); font-size: 12px; }
+  .col .sub { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; font-size: 13px;
+         padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .row .k { color: var(--muted); }
+  .row .v { font-family: var(--mono); word-break: break-all; text-align: right; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px;
+           font-size: 11px; margin: 1px 2px; font-family: var(--mono); }
+  .ok { background: #12331f; color: var(--ok); }
+  .err { background: #3a1414; color: var(--err); }
+  .warn { background: #3a2a10; color: var(--warn); }
+  .muted-b { background: #232833; color: var(--muted); }
+  .steps { margin-top: 8px; font-family: var(--mono); font-size: 12px; }
+  .steps div { padding: 2px 0; }
+  #log { margin: 12px 18px 18px; background: var(--card); border: 1px solid var(--border);
+         border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 12px;
+         height: 190px; overflow-y: auto; white-space: pre-wrap; color: var(--muted); }
+  #log .n { color: var(--accent); } #log .ok { color: var(--ok); background: none; }
+  #log .err { color: var(--err); background: none; } #log .warn { color: var(--warn); background: none; }
+  .cipher { font-family: var(--mono); font-size: 11px; color: var(--warn);
+            word-break: break-all; background: #221a0d; border-radius: 6px; padding: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HERALD<span>/1</span> browser lab</h1>
+  <div id="status">loading…</div>
+  <div class="controls">
+    <button id="btn-join">late join (fresh state)</button>
+    <button id="btn-tamper">tamper next state</button>
+    <button id="btn-key">hide secret key</button>
+  </div>
+</header>
+<main>
+  <section class="col" id="col-lab">
+    <h2>public dataset <span class="ds">/dku/herald/lab</span></h2>
+    <div class="sub">live: notifications, signature → anti-rollback → chain</div>
+    <div id="lab-body"></div>
+  </section>
+  <section class="col" id="col-poison">
+    <h2>lying publisher <span class="ds">/dku/herald/poison</span></h2>
+    <div class="sub">from seq 3 on the publisher signs a wrong predecessor digest</div>
+    <div id="poison-body"></div>
+  </section>
+  <section class="col" id="col-secret">
+    <h2>confidential <span class="ds">/dku/herald/secret</span></h2>
+    <div class="sub">record beyond ver+flags is AES-GCM ciphertext; digests still cover it</div>
+    <div id="secret-body"></div>
+  </section>
+</main>
+<pre id="log"></pre>
+<script type="module" src="herald.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main-browser.mjs --bundle --format=esm --outfile=public/herald.js",
+    "serve": "python3 -m http.server 18084 --directory public"
+  },
+  "dependencies": {
+    "@ndn/endpoint": "latest",
+    "@ndn/nfdmgmt": "^0.0.20260427",
+    "@ndn/packet": "latest",
+    "@ndn/tlv": "latest",
+    "@ndn/ws-transport": "latest"
+  },
+  "devDependencies": {
+    "esbuild": "latest"
+  }
+}
