@@ -146,15 +146,9 @@ export class HeraldClient {
     }
     const webKey = await crypto.subtle.importKey(
       "raw", keyBytes, { name: "Ed25519" }, false, ["verify"]);
+    this.webKey = webKey;
     this.verifier = {
       verify: async (pkt) => {
-        if (this.tamperNext === "sig") {
-          // simulate a lying cache: corrupt a signed byte before the
-          // signature check runs
-          this.tamperNext = null;
-          pkt.content[0] ^= 0xff;
-          this.onEvent({ type: "tamper", detail: "corrupted one content byte before verification" });
-        }
         await pkt[LLVerify.OP]((input, sig) => this.llVerifyWith(webKey, input, sig));
       },
     };
@@ -205,6 +199,28 @@ export class HeraldClient {
     const consumer = consume(interest, { retx: 2, verifier: this.verifier });
     const data = await consumer;
     this.onEvent({ type: "data", name: data.name.toString(), bytes: data.content.length });
+    if (this.tamperNext === "sig") {
+      // simulate a lying cache: corrupt one content byte and re-verify.
+      // This happens AFTER a successful fetch (the wire exchange stays
+      // clean; a failed verification inside consume would trigger
+      // retransmissions, which in the ndnd fork can corrupt the CS copy
+      // of the state through a zero-copy race).
+      this.tamperNext = null;
+      this.onEvent({ type: "tamper", detail: "corrupted one content byte before re-verification" });
+      const orig = data.content;
+      const bad = new Uint8Array(orig);
+      bad[0] ^= 0xff;
+      data.content = bad;
+      // re-encode the signed portion (Name+MetaInfo+Content+SigInfo) with
+      // the corrupted content and check the publisher's signature over it
+      const input = Encoder.encode(data.encodeSignedPortion());
+      const ok = await crypto.subtle.verify(
+        { name: "Ed25519" }, this.webKey, data.sigValue, input);
+      data.content = orig;
+      if (!ok) {
+        throw new Error("Ed25519 signature mismatch (tampered state)");
+      }
+    }
     return data;
   }
 

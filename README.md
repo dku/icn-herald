@@ -77,4 +77,17 @@ like any Interest and the state objects served as ordinary Data.
 
 Re-record with `demo/terminal/make-demo.sh` (needs asciinema, agg,
 tmux, go, clojure); run the paced live version directly with
-`demo/terminal/scenario.sh`. The browser lab lives in `demo/browser/`.
+`demo/terminal/scenario.sh`.
+
+The browser lab (`demo/browser/`) runs the protocol live in a browser
+(NDNts over ndnd's WebSocket face) against three datasets: a public one
+followed live, a confidential one (AES-GCM record, optional key), and a
+lying publisher whose wrong chain is rejected:
+
+![HERALD browser lab](demo/browser/herald-lab.gif)
+
+The recording shows the bootstrapped columns, a fresh-consumer late
+join walking the whole history chain step by step, the tamper button
+getting the next state rejected on signature, and the confidential
+dataset switching to ciphertext-only records when the key is hidden.
+Run it with `demo/browser/run-demo.sh`.

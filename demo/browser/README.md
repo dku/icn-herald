@@ -10,7 +10,13 @@ face to ndnd), demonstrating the properties the design claims:
   alias (`/_sync/latest`, MustBeFresh, FP=0) and walks the whole chain
   from seq 1, with each link shown as it is verified.
 * **Tamper**: corrupt the next state's content byte before verification
-  and watch the signature check reject it.
+  and watch the signature check reject it. The tamper is applied after a
+  successful fetch, on a local copy, and re-verified by re-encoding the
+  signed portion: the wire exchange stays clean. (A failed verification
+  inside the fetch would trigger Interest retransmissions, which in the
+  current ndnd fork can corrupt the CS copy of that state through a
+  zero-copy race in the CS admit/send path - observed as a single flipped
+  byte, `0x01` → `0xfe`, making that state permanently unverifiable.)
 * **Lying publisher** (`/dku/herald/poison`): from seq 3 on, the
   publisher signs records whose predecessor digest is wrong. The
   signature verifies, so only the history chain can catch it: seq 3 and
